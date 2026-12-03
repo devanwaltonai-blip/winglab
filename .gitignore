@@ -1,0 +1,13 @@
+/node_modules/
+/dist/
+/release/
+
+# Built from src/winglab by "npm run sync"
+/web/
+/bridge/
+
+# Working files from recording the videos
+/video/work/
+
+.DS_Store
+Thumbs.db

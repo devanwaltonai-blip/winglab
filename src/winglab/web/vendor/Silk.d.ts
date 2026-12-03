@@ -1,0 +1,26 @@
+import type { CSSProperties, ComponentType } from "react";
+declare const Silk: ComponentType<{
+  color?: string;
+  sheenColor?: string;
+  speed?: number;
+  scale?: number;
+  rotation?: number;
+  sheen?: number;
+  depth?: number;
+  glow?: number;
+  noiseIntensity?: number;
+  mouseInteraction?: boolean;
+  clickRipple?: boolean;
+  intro?: boolean;
+  ripple?: number;
+  wave?: number;
+  variation?: number;
+  interactionStrength?: number;
+  fade?: number;
+  lightMode?: boolean;
+  paused?: boolean;
+  dpr?: number;
+  className?: string;
+  style?: CSSProperties;
+}>;
+export default Silk;

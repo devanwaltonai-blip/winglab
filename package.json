@@ -1,0 +1,92 @@
+{
+  "name": "winglab-desktop",
+  "productName": "Winglab",
+  "version": "1.0.0",
+  "description": "Winglab+ for Windows and macOS: teach a Tello drone to see, build its flight with blocks, test it in a simulator and fly it, with nothing else to install and no internet needed.",
+  "author": "Devan Experiments",
+  "homepage": "https://devanwaltonai-blip.github.io/winglab/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/devanwaltonai-blip/winglab.git"
+  },
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "pull": "node scripts/pull.mjs",
+    "sync": "node scripts/build-web.mjs",
+    "start": "electron .",
+    "dev": "npm run sync && electron .",
+    "icon": "electron scripts/make-icon.cjs",
+    "dist": "npm run sync && node scripts/dist.mjs",
+    "installer": "npm run sync && node scripts/dist.mjs installer",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.3.0",
+    "ws": "^8.22.0"
+  },
+  "devDependencies": {
+    "@mediapipe/tasks-vision": "1.1.1",
+    "@tensorflow-models/coco-ssd": "2.2.3",
+    "@tensorflow/tfjs": "4.22.0",
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "lucide-react": "1.48.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "three": "0.180.0"
+  },
+  "build": {
+    "appId": "app.winglab.desktop",
+    "productName": "Winglab",
+    "asar": false,
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.cjs",
+      "package.json",
+      "build/icon.png",
+      "build/icon.ico",
+      "build/icon-mac.png",
+      "web/**/*",
+      "bridge/**/*"
+    ],
+    "win": {
+      "signAndEditExecutable": false,
+      "icon": "build/icon.png",
+      "artifactName": "Winglab-${version}-win-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "Winglab-Setup-${version}.${ext}",
+      "shortcutName": "Winglab+",
+      "createDesktopShortcut": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "icon": "build/icon-mac.png",
+      "target": [
+        "dmg"
+      ],
+      "artifactName": "Winglab-${version}-mac-${arch}.${ext}",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": {
+        "NSCameraUsageDescription": "Winglab+ uses the camera to record image samples and to let your programs react to what it sees. Pictures stay on this Mac.",
+        "NSLocalNetworkUsageDescription": "Winglab+ talks to your Tello drone over the drone's own Wi-Fi network."
+      },
+      "identity": "-"
+    },
+    "dmg": {
+      "title": "Winglab+",
+      "artifactName": "Winglab-${version}-mac-${arch}.${ext}"
+    }
+  }
+}

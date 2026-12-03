@@ -1,0 +1,489 @@
+/* The 3D simulator. The scene fills the frame; controls float on top of it. */
+.flight-simulator {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  container-type: inline-size;
+  background: #0d1626;
+  overflow: hidden;
+  isolation: isolate;
+}
+.simulator-world {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 28%, #24426a 0%, #15294a 38%, #0c1730 88%);
+}
+.simulator-renderer {
+  position: absolute;
+  inset: 0;
+}
+.simulator-renderer > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.simulator-renderer > canvas:active {
+  cursor: grabbing;
+}
+.field-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Floating controls share one look. */
+.flight-simulator button {
+  height: 30px;
+  padding: 0 10px;
+  gap: 6px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(14, 18, 28, 0.66);
+  white-space: nowrap;
+}
+.flight-simulator button:hover:not(:disabled) {
+  background: rgba(44, 52, 72, 0.9);
+}
+.simulator-corner {
+  position: absolute;
+  top: 10px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.simulator-corner.start {
+  left: 10px;
+}
+.simulator-corner.end {
+  right: 10px;
+}
+.simulator-flight-state {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 11px 0 10px;
+  border-radius: 15px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #fff;
+  background: rgba(14, 18, 28, 0.66);
+  pointer-events: none;
+}
+.simulator-flight-state > i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+}
+.simulator-flight-state.airborne > i {
+  background: var(--green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 30%, transparent);
+}
+.flight-simulator .simulator-reset {
+  border-radius: 15px;
+}
+.flight-simulator .simulator-expand:not(:has(span)) {
+  width: 30px;
+  padding: 0;
+}
+.simulator-course-button[aria-pressed="true"] {
+  background: var(--accent) !important;
+}
+.simulator-signal,
+.simulator-course-banner {
+  position: absolute;
+  left: 10px;
+  top: 48px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 20px);
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 14px;
+  font-size: 12.5px;
+  color: #d5fffb;
+  background: rgba(10, 60, 62, 0.82);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.simulator-signal b {
+  font-weight: 600;
+  color: #fff;
+  text-transform: capitalize;
+}
+.simulator-course-banner {
+  left: auto;
+  right: 14px;
+  top: 14px;
+  color: var(--label-2);
+  background: rgba(14, 18, 28, 0.66);
+}
+.simulator-collision {
+  position: absolute;
+  top: 48px;
+  left: 10px;
+  right: 10px;
+  z-index: 5;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: #fff;
+  background: rgba(190, 44, 38, 0.92);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+.simulator-sensors {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: min(340px, calc(100% - 20px));
+  padding: 9px 12px;
+  border-radius: 12px;
+  background: rgba(14, 18, 28, 0.78);
+  pointer-events: none;
+}
+.simulator-sensors > span {
+  font-size: 11.5px;
+  color: var(--label-2);
+}
+.simulator-sensors > b {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--mint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.simulator-sensors > b::first-letter {
+  text-transform: uppercase;
+}
+.simulator-sensors > small {
+  font-size: 12px;
+  color: var(--label-2);
+}
+.simulator-preview-height {
+  position: absolute;
+  right: 10px;
+  top: 48px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 4px 0 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--label-2);
+  background: rgba(14, 18, 28, 0.78);
+}
+.simulator-preview-height > select {
+  appearance: none;
+  height: 26px;
+  padding: 0 22px 0 8px;
+  border: 0;
+  border-radius: 7px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #fff;
+  background: var(--fill-2)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23c9d2e6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 4 4 4-4'/%3E%3C/svg%3E")
+    no-repeat right 7px center;
+}
+.simulator-detections {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.simulator-detections text {
+  fill: #06201f;
+  font: 600 13px var(--font);
+}
+.simulator-flight-reading {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(14, 18, 28, 0.78);
+  pointer-events: none;
+}
+.simulator-flight-reading b {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.simulator-flight-reading b > span {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+.simulator-flight-reading > i {
+  width: 1px;
+  height: 32px;
+  background: var(--separator);
+}
+.simulator-scale {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--label-3);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.simulator-world:has(.simulator-sensors) > .simulator-scale {
+  display: none;
+}
+.simulator-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px;
+  background: #121a2b;
+}
+.flight-simulator .simulator-views {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.08);
+}
+.flight-simulator .simulator-views > button {
+  flex: 1;
+  height: auto;
+  min-height: 26px;
+  padding: 0 6px;
+  border-radius: 8px;
+  color: var(--label-2);
+  background: transparent;
+}
+.flight-simulator .simulator-views > button:hover:not(.active) {
+  color: var(--label);
+  background: transparent;
+}
+.flight-simulator .simulator-views > button.active {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.17);
+}
+.simulator-tools {
+  display: flex;
+  gap: 4px;
+}
+.flight-simulator .simulator-tools > button {
+  padding: 0 12px;
+  color: var(--label-2);
+  background: rgba(255, 255, 255, 0.08);
+}
+.flight-simulator .simulator-tools > button:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+.flight-simulator .simulator-tools > button[aria-pressed="true"] {
+  color: var(--accent-text);
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.simulator-map-note {
+  padding: 4px 6px;
+  font-size: 12.5px;
+  color: var(--label-2);
+}
+
+/* ---------- Live camera thumbnail ---------- */
+.simulator-overlay {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  z-index: 3;
+}
+.flight-simulator .camera-pip {
+  position: relative;
+  display: block;
+  width: 160px;
+  height: auto;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #000;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.flight-simulator .camera-pip:hover {
+  background: #000;
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 8px 22px rgba(0, 0, 0, 0.45);
+}
+.camera-pip > video,
+.camera-pip > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.camera-pip > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 12px 8px 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.72));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.camera-pip > span.seeing {
+  color: var(--mint);
+}
+.simulator-expanded .simulator-overlay {
+  left: 14px;
+  bottom: 14px;
+}
+.flight-simulator.simulator-expanded .camera-pip {
+  width: 208px;
+}
+
+/* ---------- Expanded ---------- */
+.flight-simulator.simulator-expanded {
+  position: fixed;
+  top: var(--gap);
+  left: var(--gap);
+  right: var(--gap);
+  z-index: 80;
+  width: auto;
+  height: auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  border-radius: var(--r-panel);
+  box-shadow:
+    0 0 0 1px var(--hairline),
+    0 0 0 200vmax rgba(4, 7, 14, 0.72),
+    0 24px 80px rgba(0, 0, 0, 0.5);
+}
+.simulator-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 18px;
+  background: #171d2c;
+}
+.simulator-header > h3 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.simulator-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.flight-simulator .simulator-header button {
+  height: var(--control);
+  padding: 0 13px;
+  font-size: 13.5px;
+  background: var(--fill-2);
+}
+.flight-simulator .simulator-header button:hover:not(:disabled) {
+  background: var(--fill-3);
+}
+.simulator-expanded .simulator-corner {
+  top: 14px;
+}
+.simulator-expanded .simulator-corner.start {
+  left: 14px;
+}
+.simulator-expanded .simulator-signal,
+.simulator-expanded .simulator-collision {
+  top: 54px;
+  left: 14px;
+}
+.simulator-expanded .simulator-sensors {
+  left: 14px;
+  bottom: 14px;
+}
+.simulator-expanded .simulator-preview-height {
+  right: 14px;
+  top: 52px;
+}
+.simulator-expanded .simulator-controls {
+  padding: 10px;
+  justify-content: center;
+  gap: 12px;
+}
+.simulator-expanded .simulator-views {
+  max-width: 420px;
+}
+.simulator-expanded .simulator-views > button {
+  min-height: 30px;
+  font-size: 13.5px;
+}
+.flight-simulator.simulator-expanded .simulator-tools > button {
+  height: 34px;
+}
+
+/* ---------- Tight spaces ---------- */
+@container (max-width: 330px) {
+  .simulator-corner.end .simulator-course-button > span {
+    display: none;
+  }
+  .simulator-corner.end .simulator-course-button {
+    width: 30px;
+    padding: 0;
+  }
+}
+@container (max-width: 620px) {
+  .simulator-flight-reading,
+  .simulator-scale {
+    display: none;
+  }
+}
+@container camera-stage (max-height: 250px) {
+  .flight-simulator:not(.simulator-expanded) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .flight-simulator:not(.simulator-expanded) .simulator-controls,
+  .flight-simulator:not(.simulator-expanded) .simulator-overlay,
+  .flight-simulator:not(.simulator-expanded) .simulator-sensors,
+  .flight-simulator:not(.simulator-expanded) .simulator-preview-height {
+    display: none;
+  }
+}
+@media (max-height: 520px) {
+  .simulator-header {
+    padding: 6px 8px 6px 14px;
+  }
+  .simulator-flight-reading,
+  .simulator-scale {
+    display: none;
+  }
+}

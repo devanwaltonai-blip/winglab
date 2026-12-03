@@ -1,0 +1,9 @@
+* text=auto eol=lf
+# Models and detector files must arrive byte for byte.
+src/winglab/public/** -text
+*.png binary
+*.ico binary
+*.jpg binary
+*.mp4 binary
+*.mp3 binary
+*.webm binary
