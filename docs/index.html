@@ -1,0 +1,676 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Winglab+ · Teach a drone to see. Then give it wings.</title>
+<meta name="description" content="Winglab+ is a free flight studio for classrooms. Students code with blocks, fly in a built-in simulator, train their own image models, and fly a real Tello drone. For Windows and Mac, with no accounts and no internet needed." />
+<meta property="og:title" content="Winglab+ · Teach a drone to see. Then give it wings." />
+<meta property="og:description" content="A free flight studio for classrooms: block coding, a simulator, train-your-own image models and real Tello flights. Windows and Mac." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://devanwaltonai-blip.github.io/winglab/" />
+<meta property="og:image" content="https://devanwaltonai-blip.github.io/winglab/media/tour-poster.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#0a1024" />
+<link rel="icon" href="media/icon.svg" type="image/svg+xml" />
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --bg: #070b18;
+    --panel: rgba(24, 30, 48, 0.78);
+    --panel-solid: #141a2c;
+    --line: rgba(255, 255, 255, 0.09);
+    --label: rgba(255, 255, 255, 0.95);
+    --label-2: rgba(226, 233, 250, 0.7);
+    --label-3: rgba(226, 233, 250, 0.5);
+    --accent: #0a84ff;
+    --accent-text: #6cb6ff;
+    --green: #30d158;
+    --orange: #ff9f0a;
+    --radius: 20px;
+    --wide: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 17px;
+    line-height: 1.55;
+    color: var(--label);
+    background: var(--bg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  .sky {
+    position: absolute; inset: 0 0 auto 0; height: 1100px; z-index: -1; overflow: hidden;
+    background:
+      radial-gradient(900px 520px at 18% 8%, rgba(40, 96, 214, 0.5), transparent 70%),
+      radial-gradient(800px 560px at 92% 34%, rgba(20, 70, 170, 0.36), transparent 70%),
+      linear-gradient(180deg, #0b1330, var(--bg) 88%);
+  }
+  .sky::before {
+    content: ""; position: absolute; inset: -30%;
+    background: repeating-linear-gradient(118deg, transparent 0 120px, rgba(120, 170, 255, 0.045) 120px 260px);
+    filter: blur(28px);
+  }
+  a { color: var(--accent-text); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible, summary:focus-visible, video:focus-visible {
+    outline: 3px solid var(--accent-text); outline-offset: 3px; border-radius: 8px;
+  }
+  img, video { max-width: 100%; display: block; }
+  h1, h2, h3 { letter-spacing: -0.025em; line-height: 1.12; margin: 0; }
+  p { margin: 0 0 1em; }
+  .wrap { width: min(var(--wide), calc(100% - 40px)); margin: 0 auto; }
+  .skip { position: absolute; left: -999px; top: 8px; padding: 10px 16px; background: var(--accent); color: #fff; border-radius: 10px; z-index: 30; }
+  .skip:focus { left: 12px; }
+
+  /* Top bar */
+  .top {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(8, 12, 26, 0.72);
+    -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px);
+    border-bottom: 1px solid var(--line);
+  }
+  .top .wrap { display: flex; align-items: center; gap: 22px; height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 720; font-size: 20px; letter-spacing: -0.02em; color: var(--label); }
+  .brand:hover { text-decoration: none; }
+  .brand img { width: 30px; height: 30px; }
+  .brand b { color: var(--accent-text); font-weight: 720; }
+  .top nav { display: flex; gap: 4px; margin-left: auto; }
+  .top nav a { padding: 8px 12px; border-radius: 10px; color: var(--label-2); font-size: 15px; font-weight: 550; }
+  .top nav a:hover { background: rgba(255, 255, 255, 0.08); color: var(--label); text-decoration: none; }
+  .top .get { padding: 8px 16px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 650; }
+  .top .get:hover { text-decoration: none; filter: brightness(1.1); }
+  @media (max-width: 760px) { .top nav a:not(.keep) { display: none; } }
+
+  /* Hero */
+  .hero { text-align: center; padding: 76px 0 30px; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: rgba(10, 132, 255, 0.16); color: var(--accent-text); font-size: 14px; font-weight: 650; }
+  .hero h1 { margin: 20px auto 0; max-width: 15ch; font-size: clamp(42px, 7.2vw, 84px); font-weight: 760; letter-spacing: -0.04em; line-height: 1.02; }
+  .hero h1 em { font-style: normal; color: var(--accent-text); }
+  .hero .lede { margin: 22px auto 0; max-width: 62ch; font-size: clamp(18px, 2.1vw, 22px); color: var(--label-2); }
+  .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 30px; }
+  .button {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    padding: 14px 26px; border-radius: 16px; border: 0; cursor: pointer;
+    font: inherit; font-weight: 680; font-size: 18px; color: #fff; background: var(--accent);
+    box-shadow: 0 14px 34px rgba(10, 132, 255, 0.38);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+  .button:hover { text-decoration: none; filter: brightness(1.08); transform: translateY(-1px); }
+  .button.quiet { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 0 0 1px var(--line); }
+  .button svg { width: 20px; height: 20px; flex: none; }
+  .under { margin-top: 14px; font-size: 14.5px; color: var(--label-3); }
+  .under span + span::before { content: "·"; margin: 0 8px; }
+
+  .film { margin: 46px auto 0; max-width: 980px; }
+  .frame {
+    border-radius: 22px; overflow: hidden; background: #05070f;
+    box-shadow: 0 0 0 1px var(--line), 0 40px 90px rgba(0, 0, 0, 0.55), 0 0 120px rgba(20, 90, 230, 0.2);
+  }
+  .frame video { width: 100%; aspect-ratio: 16 / 9; background: #05070f; }
+  .caption { margin-top: 12px; font-size: 14.5px; color: var(--label-3); text-align: center; }
+
+  /* Facts strip */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 54px auto 0; }
+  .fact { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); font-weight: 620; font-size: 16px; }
+  .fact svg { width: 26px; height: 26px; flex: none; }
+  @media (max-width: 900px) { .facts { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .facts { grid-template-columns: 1fr; } }
+
+  /* Sections */
+  section { padding: 84px 0 0; }
+  .eyebrow { color: var(--accent-text); font-weight: 680; font-size: 15px; letter-spacing: 0.02em; text-transform: uppercase; }
+  .title { margin-top: 10px; font-size: clamp(30px, 4.4vw, 48px); font-weight: 740; }
+  .intro { margin-top: 14px; max-width: 64ch; color: var(--label-2); font-size: 19px; }
+  .center { text-align: center; }
+  .center .intro { margin-left: auto; margin-right: auto; }
+
+  .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 44px; align-items: center; margin-top: 64px; }
+  .feature.flip .words { order: 2; }
+  .feature .num { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(10, 132, 255, 0.18); color: var(--accent-text); font-weight: 720; font-size: 16px; }
+  .feature h3 { margin-top: 14px; font-size: clamp(24px, 3vw, 32px); font-weight: 720; }
+  .feature p { margin-top: 12px; color: var(--label-2); }
+  .feature ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .feature li { position: relative; padding-left: 28px; color: var(--label-2); }
+  .feature li::before { content: ""; position: absolute; left: 2px; top: 0.42em; width: 16px; height: 16px; border-radius: 50%; background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.4 8.3 2.4 2.4 4.8-5.2' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain; }
+  .feature li b { color: var(--label); font-weight: 640; }
+  .shot { border-radius: 18px; overflow: hidden; background: #05070f; box-shadow: 0 0 0 1px var(--line), 0 30px 70px rgba(0, 0, 0, 0.5); }
+  .shot video { width: 100%; aspect-ratio: 16 / 9; }
+  @media (max-width: 900px) {
+    .feature { grid-template-columns: 1fr; gap: 22px; margin-top: 52px; }
+    .feature.flip .words { order: 0; }
+  }
+
+  /* Downloads */
+  .downloads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 36px; }
+  .dl { position: relative; display: flex; flex-direction: column; padding: 24px; border-radius: var(--radius); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  .dl.suggested { box-shadow: inset 0 0 0 2px var(--accent), 0 20px 50px rgba(10, 132, 255, 0.18); }
+  .dl .badge { display: none; position: absolute; top: -12px; left: 20px; padding: 3px 12px; border-radius: 999px; background: var(--accent); font-size: 13px; font-weight: 680; }
+  .dl.suggested .badge { display: block; }
+  .dl .os { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 720; letter-spacing: -0.02em; }
+  .dl .os svg { width: 30px; height: 30px; flex: none; }
+  .dl .for { margin-top: 8px; color: var(--label-2); font-size: 15.5px; flex: 1; }
+  .dl .button { margin-top: 18px; width: 100%; font-size: 17px; padding: 13px 18px; }
+  .dl .meta { margin-top: 12px; font-size: 13.5px; color: var(--label-3); text-align: center; }
+  .dl code { font-size: 13px; }
+  @media (max-width: 900px) { .downloads { grid-template-columns: 1fr; } }
+  .aside { margin-top: 18px; padding: 16px 20px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px var(--line); color: var(--label-2); font-size: 15.5px; }
+  .aside b { color: var(--label); }
+
+  /* Guide */
+  .guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 34px; }
+  .card { padding: 26px; border-radius: var(--radius); background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  .card.full { grid-column: 1 / -1; }
+  .card h3 { display: flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 720; }
+  .card h3 svg { width: 28px; height: 28px; flex: none; }
+  .card > p { margin-top: 10px; color: var(--label-2); }
+  .steps { counter-reset: step; list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 14px; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 46px; color: var(--label-2); }
+  .steps > li::before { content: counter(step); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 15px; }
+  .steps b, .card b { color: var(--label); font-weight: 650; }
+  .note { margin-top: 16px; padding: 12px 16px; border-radius: 14px; background: rgba(255, 159, 10, 0.1); box-shadow: inset 0 0 0 1px rgba(255, 159, 10, 0.25); color: var(--label-2); font-size: 15.5px; }
+  .note.calm { background: rgba(10, 132, 255, 0.1); box-shadow: inset 0 0 0 1px rgba(10, 132, 255, 0.25); }
+  .plan { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 12px; }
+  .plan li { display: grid; grid-template-columns: 74px 1fr; gap: 16px; align-items: start; color: var(--label-2); }
+  .plan .time { padding: 4px 0; border-radius: 10px; background: rgba(255, 255, 255, 0.08); text-align: center; font-weight: 680; font-size: 14.5px; color: var(--label); }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; }
+  .ticks { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .ticks li { position: relative; padding-left: 28px; color: var(--label-2); }
+  .ticks li::before { content: ""; position: absolute; left: 2px; top: 0.42em; width: 16px; height: 16px; border-radius: 50%; background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4.4 8.3 2.4 2.4 4.8-5.2' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain; }
+  kbd { display: inline-block; padding: 1px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16); font: inherit; font-size: 0.9em; font-weight: 620; color: var(--label); }
+  code { font-family: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace; font-size: 0.9em; padding: 1px 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.09); }
+  @media (max-width: 900px) { .guide, .two { grid-template-columns: 1fr; } }
+
+  /* Starters */
+  .starters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .starter { padding: 16px 18px; border-radius: 16px; background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1px var(--line); }
+  .starter b { display: block; }
+  .starter span { display: block; margin-top: 4px; color: var(--label-2); font-size: 15px; }
+  @media (max-width: 900px) { .starters { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .starters { grid-template-columns: 1fr; } }
+
+  /* Help */
+  .faq { margin-top: 30px; display: grid; gap: 10px; }
+  details { border-radius: 16px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); }
+  summary { cursor: pointer; padding: 18px 54px 18px 22px; font-weight: 650; font-size: 17.5px; list-style: none; position: relative; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ""; position: absolute; right: 22px; top: 50%; width: 10px; height: 10px; border-right: 2px solid var(--label-2); border-bottom: 2px solid var(--label-2); transform: translateY(-70%) rotate(45deg); transition: transform 0.2s ease; }
+  details[open] summary::after { transform: translateY(-30%) rotate(225deg); }
+  details .answer { padding: 0 22px 20px; color: var(--label-2); }
+  details .answer p:last-child, details .answer ol:last-child, details .answer ul:last-child { margin-bottom: 0; }
+  details .answer ol, details .answer ul { margin: 0 0 1em; padding-left: 22px; display: grid; gap: 6px; }
+
+  footer { margin-top: 96px; padding: 34px 0 60px; border-top: 1px solid var(--line); color: var(--label-3); font-size: 14.5px; }
+  footer .wrap { display: grid; gap: 12px; }
+  footer .row { display: flex; flex-wrap: wrap; gap: 6px 22px; align-items: center; }
+  footer p { margin: 0; max-width: 90ch; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .button { transition: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<div class="sky" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Winglab+ home">
+      <img src="media/icon.svg" alt="" width="30" height="30" />
+      <span>winglab<b>+</b></span>
+    </a>
+    <nav aria-label="On this page">
+      <a href="#features">Features</a>
+      <a href="#teachers">For teachers</a>
+      <a href="#help">Help</a>
+      <a href="https://github.com/devanwaltonai-blip/winglab">GitHub</a>
+    </nav>
+    <a class="get keep" href="#download">Download</a>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap hero" id="top">
+    <span class="pill">Free for Windows and Mac</span>
+    <h1>Teach a drone to <em>see</em>. Then give it <em>wings</em>.</h1>
+    <p class="lede">Winglab+ is a flight studio for the classroom. Students snap blocks together to plan a flight, test it in a built-in simulator, train their own image models, and then fly a real Tello drone with the very same program.</p>
+    <div class="cta">
+      <a class="button" id="hero-download" href="#download">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" /></svg>
+        <span id="hero-download-label">Download Winglab+</span>
+      </a>
+      <a class="button quiet" href="#teachers">Teacher quick start</a>
+    </div>
+    <p class="under"><span>Version 1.0</span><span>Windows 10 and 11</span><span>macOS 13 or newer</span><span>No accounts</span></p>
+
+    <div class="film">
+      <div class="frame">
+        <video controls playsinline preload="metadata" poster="media/tour-poster.jpg" aria-label="Meet Winglab+, an 80-second tour with narration">
+          <source src="media/tour.mp4" type="video/mp4" />
+          <track kind="captions" src="media/tour.vtt" srclang="en" label="English" default />
+          <a href="media/tour.mp4">Watch the 80-second tour</a>
+        </video>
+      </div>
+      <p class="caption">Meet Winglab+ in 80 seconds. Captions are on; the sound is a friendly narration.</p>
+    </div>
+
+    <div class="facts" role="list">
+      <div class="fact" role="listitem"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#30d158" /><path d="m14 25 7 7 14-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></svg>Runs right on the laptop</div>
+      <div class="fact" role="listitem"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#30d158" /><path d="m14 25 7 7 14-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></svg>No accounts or sign-in</div>
+      <div class="fact" role="listitem"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#30d158" /><path d="m14 25 7 7 14-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></svg>No internet needed</div>
+      <div class="fact" role="listitem"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#30d158" /><path d="m14 25 7 7 14-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" /></svg>No drone required to start</div>
+    </div>
+  </div>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">Key features</div>
+        <h2 class="title">Three pages. One big idea.</h2>
+        <p class="intro">Winglab+ has just three pages: <b>Code</b>, <b>Vision</b> and <b>Teach</b>. Together they take a class from a first program to a drone that reacts to what it sees.</p>
+      </div>
+
+      <div class="feature">
+        <div class="words">
+          <span class="num">1</span>
+          <h3>Code with blocks, fly in the simulator</h3>
+          <p>Big, friendly blocks snap together under “When I press Run”. Press Run and a drone flies the program on screen, so every idea is tested safely before anything leaves the floor.</p>
+          <ul>
+            <li><b>More than thirty blocks</b> in five families: Flight, Logic, Vision, Hands &amp; color, and Sensors.</li>
+            <li><b>Six starter programs</b> to open and change, from “Fly a square” to “Follow the leader”.</li>
+            <li><b>Build a course</b> with cones, gates, walls and targets, then fly through it.</li>
+            <li><b>Fly by hand</b> with on-screen buttons to get a feel for the moves.</li>
+          </ul>
+        </div>
+        <div class="shot"><video muted loop playsinline preload="none" poster="media/loop-code.jpg" data-loop aria-label="A Fly up block is dragged into a program, Run is pressed, and the drone flies in the simulator"><source src="media/loop-code.mp4" type="video/mp4" /></video></div>
+      </div>
+
+      <div class="feature flip">
+        <div class="words">
+          <span class="num">2</span>
+          <h3>Teach: train your own image model</h3>
+          <p>If you know Teachable Machine, you already know Teach. Make a class, hold a button to record samples from the webcam, press Train, and try the model straight away.</p>
+          <ul>
+            <li><b>Hold to record</b>, or upload pictures. Three samples per class is enough to start; ten is better.</li>
+            <li><b>Trains in seconds</b>, on the laptop, then tells you how well it did on samples it had not seen.</li>
+            <li><b>Preview</b> shows live bars for each class, so students can see what fools their model.</li>
+          </ul>
+        </div>
+        <div class="shot"><video muted loop playsinline preload="none" poster="media/loop-teach.jpg" data-loop aria-label="Samples are recorded for a Go class and a Turn class, the model is trained, and the preview bars follow the sign being shown"><source src="media/loop-teach.mp4" type="video/mp4" /></video></div>
+      </div>
+
+      <div class="feature">
+        <div class="words">
+          <span class="num">3</span>
+          <h3>Put the model in a program</h3>
+          <p>The classes students teach become blocks. “Wait until my model sees Go” holds the drone in the air until someone shows the Go sign. That is a drone that can see, built by the class.</p>
+          <ul>
+            <li><b>If my model sees…</b> and <b>Wait until my model sees…</b> work with any class.</li>
+            <li><b>No webcam handy?</b> The simulator can pretend to see a class, so every laptop can still take part.</li>
+            <li><b>“How sure it must be”</b> is one slider, and a good way into talking about confidence.</li>
+          </ul>
+        </div>
+        <div class="shot"><video muted loop playsinline preload="none" poster="media/loop-model.jpg" data-loop aria-label="A program waits for the Go sign, flies forward, waits for the Turn sign, then turns"><source src="media/loop-model.mp4" type="video/mp4" /></video></div>
+      </div>
+
+      <div class="feature flip">
+        <div class="words">
+          <span class="num">4</span>
+          <h3>Vision: detectors that are ready to go</h3>
+          <p>Want a head start? Vision comes with three ready-made detectors. Each one is a single switch, and each has blocks to match.</p>
+          <ul>
+            <li><b>Objects:</b> people, bottles, cups, balls, phones, chairs, books and more.</li>
+            <li><b>Hand gestures:</b> open palm, fist, thumbs up, thumbs down, point up, victory and “I love you”.</li>
+            <li><b>Colors:</b> red, yellow, green and blue.</li>
+          </ul>
+        </div>
+        <div class="shot"><video muted loop playsinline preload="none" poster="media/loop-vision.jpg" data-loop aria-label="The Objects and Hand gestures detectors are switched on over a live camera picture"><source src="media/loop-vision.mp4" type="video/mp4" /></video></div>
+      </div>
+
+      <div class="feature">
+        <div class="words">
+          <span class="num">5</span>
+          <h3>Then fly it for real</h3>
+          <p>When the class is ready, join the Tello’s Wi-Fi, press Connect, and the same program flies a real drone. Winglab+ keeps an eye on the flight the whole time.</p>
+          <ul>
+            <li><b>Stop or the Esc key lands the drone</b>, at any moment.</li>
+            <li><b>Battery check:</b> no take-off under 25%, and it lands by itself under 20%.</li>
+            <li><b>Lost connection lands it.</b> So does a flight longer than 90 seconds.</li>
+            <li><b>Height stays between 20 cm and 2 m.</b></li>
+          </ul>
+        </div>
+        <div class="shot"><video muted loop playsinline preload="none" poster="media/loop-connect.jpg" data-loop aria-label="The Connect your Tello window, with two steps and a Connect button"><source src="media/loop-connect.mp4" type="video/mp4" /></video></div>
+      </div>
+
+      <div class="aside" style="margin-top: 56px">
+        <b>Private by design.</b> Pictures, models and detection all stay on the computer. Nothing is uploaded, there is nothing to sign in to, and once Winglab+ is on the laptop it never needs the internet. This page has no trackers either.
+      </div>
+    </div>
+  </section>
+
+  <!-- Download -->
+  <section id="download">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">Download</div>
+        <h2 class="title">Get Winglab+</h2>
+        <p class="intro">Free, with nothing else to install. Pick the file for your computer.</p>
+      </div>
+      <div class="downloads">
+        <div class="dl" data-os="windows">
+          <span class="badge">For this computer</span>
+          <div class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8.5 20h7M12 16v4" /></svg>Windows</div>
+          <p class="for">Windows 10 or 11.<br />A zip: unzip it and open Winglab.</p>
+          <a class="button" href="https://github.com/devanwaltonai-blip/winglab/releases/latest/download/Winglab-Windows.zip">Download for Windows</a>
+          <p class="meta"><code>Winglab-Windows.zip</code> · 220 MB</p>
+        </div>
+        <div class="dl" data-os="mac-apple">
+          <span class="badge">For this computer</span>
+          <div class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1.8" /><path d="M2.5 18.5h19" /></svg>Mac, Apple chip</div>
+          <p class="for">Macs from late 2020 onwards (M1 or newer).<br />macOS 13 or newer.</p>
+          <a class="button" href="https://github.com/devanwaltonai-blip/winglab/releases/latest/download/Winglab-Mac-AppleChip.dmg">Download for Mac</a>
+          <p class="meta"><code>Winglab-Mac-AppleChip.dmg</code> · 177 MB</p>
+        </div>
+        <div class="dl" data-os="mac-intel">
+          <span class="badge">For this computer</span>
+          <div class="os"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1.8" /><path d="M2.5 18.5h19" /></svg>Mac, Intel chip</div>
+          <p class="for">Older Macs with an Intel processor.<br />macOS 13 or newer.</p>
+          <a class="button" href="https://github.com/devanwaltonai-blip/winglab/releases/latest/download/Winglab-Mac-Intel.dmg">Download for Intel Mac</a>
+          <p class="meta"><code>Winglab-Mac-Intel.dmg</code> · 191 MB</p>
+        </div>
+      </div>
+      <div class="aside" id="other-device" hidden>
+        <b>On a phone, tablet or Chromebook?</b> Winglab+ runs on Windows and Mac computers. Open this page on the computer you want to use it on.
+      </div>
+      <div class="aside">
+        <b>Which Mac do I have?</b> Apple menu → About This Mac. “Chip: Apple M…” means Apple chip. “Processor: Intel…” means Intel.
+        <br /><b>For IT staff:</b> every file, with <a href="https://github.com/devanwaltonai-blip/winglab/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums</a>, is on the <a href="https://github.com/devanwaltonai-blip/winglab/releases/latest">releases page</a>. The app is portable on Windows (no installer, no administrator needed to run it) and the full source is on <a href="https://github.com/devanwaltonai-blip/winglab">GitHub</a>.
+      </div>
+    </div>
+  </section>
+
+  <!-- Teachers -->
+  <section id="teachers">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">For teachers</div>
+        <h2 class="title">Ready for class in a few minutes</h2>
+        <p class="intro">Watch the 90-second quick start, or follow the steps underneath. Everything below can be done without a drone.</p>
+      </div>
+
+      <div class="film" style="margin-top: 34px">
+        <div class="frame">
+          <video controls playsinline preload="metadata" poster="media/quickstart-poster.jpg" aria-label="Quick start for teachers, a 90-second video with narration">
+            <source src="media/quickstart.mp4" type="video/mp4" />
+            <track kind="captions" src="media/quickstart.vtt" srclang="en" label="English" default />
+            <a href="media/quickstart.mp4">Watch the quick start</a>
+          </video>
+        </div>
+        <p class="caption">Quick start for teachers: installing, a first flight, and connecting a real Tello.</p>
+      </div>
+
+      <div class="guide">
+        <div class="card" id="install-windows">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M8.5 20h7M12 16v4" /></svg>Install on Windows</h3>
+          <ol class="steps">
+            <li>Download <b>Winglab-Windows.zip</b>.</li>
+            <li>Right-click the zip and choose <b>Extract All</b>. (Opening the zip is not enough: Winglab has to be unzipped to run.)</li>
+            <li>Open the new folder and double-click <b>Winglab</b>.</li>
+            <li>Say yes when it offers a <b>desktop shortcut</b>. Next time, it is one click away.</li>
+          </ol>
+          <p class="note calm">Keep the folder together. Winglab needs the files that sit beside it, so move the whole folder, never just the one file.</p>
+          <p class="note">If a blue box says <b>“Windows protected your PC”</b>, choose <b>More info</b>, then <b>Run anyway</b>. On a school-managed laptop this may need your IT team.</p>
+        </div>
+
+        <div class="card" id="install-mac">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1.8" /><path d="M2.5 18.5h19" /></svg>Install on a Mac</h3>
+          <ol class="steps">
+            <li>Download the file for your Mac and open it. A window with Winglab in it appears.</li>
+            <li>Drag <b>Winglab</b> onto <b>Applications</b>.</li>
+            <li>Open Winglab from Applications. macOS says it cannot verify the app. Close that message with <b>Done</b>, OK or Cancel. Do not choose Move to Trash.</li>
+            <li>Open <b>System Settings → Privacy &amp; Security</b>, scroll down, and choose <b>Open Anyway</b>. It asks for the Mac’s password. You only do this once.</li>
+          </ol>
+          <p class="note calm">macOS asks because Winglab+ is not signed with a paid Apple certificate. It will also ask once before using the <b>camera</b>, and once before talking to <b>devices on your local network</b> (that is the drone). Choose Allow for both.</p>
+        </div>
+
+        <div class="card full" id="before-class">
+          <h3>Before the lesson</h3>
+          <div class="two">
+            <ul class="ticks">
+              <li><b>Try one student laptop first.</b> Open Winglab and press Run. If the drone on screen flies a square, that laptop is ready.</li>
+              <li><b>Copy it to the others.</b> On Windows, copy the unzipped folder from a USB stick or shared drive. On a Mac, copy the downloaded file and repeat the install.</li>
+              <li><b>Check a webcam</b> if you plan to use Teach or Vision: open Vision and press “Turn on camera”.</li>
+            </ul>
+            <ul class="ticks">
+              <li><b>Make two paper signs</b> for Teach. A big green arrow for Go and an orange one for Turn work well, but anything two students can hold up will do.</li>
+              <li><b>Planning a real flight?</b> Charge the Tello batteries, and connect once on the laptop you will use. School firewalls are the usual snag, and it is better to meet them before the class does.</li>
+              <li><b>Work is saved on each laptop</b> as students go. “Save a copy” in the project menu makes a file they can take with them.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card full" id="first-lesson">
+          <h3>A first lesson, in about 45 minutes</h3>
+          <p>A suggestion to start from. No drone is needed, only laptops, and a webcam for the second half.</p>
+          <ul class="plan">
+            <li><span class="time">5 min</span><div><b>Fly the starter.</b> Winglab opens with a program that flies a square. Before pressing Run, ask the class what they think the drone will do. Then find out.</div></li>
+            <li><span class="time">10 min</span><div><b>Change it.</b> Make the square bigger by changing 50 to 100. Change “Repeat 4” to 3 and “Turn right 90” to 120: what shape is that? Drag in “Fly up” after “Take off”. Run it again after every change.</div></li>
+            <li><span class="time">15 min</span><div><b>Teach a model.</b> On the Teach page, hold the button to record about ten samples of the Go sign, moving it around a little. Do the same for Turn, and record the empty background too. Press Train, then try it in Preview.</div></li>
+            <li><span class="time">10 min</span><div><b>Give the drone eyes.</b> Back in Code, open Starters and choose “Go on my signal”. Press Run and hold up the Go sign. The drone waits for it.</div></li>
+            <li><span class="time">5 min</span><div><b>Talk about it.</b> What fooled the model? Would it work in a different room, or with a different person holding the sign? How could it be made more reliable?</div></li>
+          </ul>
+          <p style="margin-top: 20px"><b>Where to go next:</b> the six starter programs each make a lesson of their own.</p>
+          <div class="starters">
+            <div class="starter"><b>Fly a square</b><span>Four moves, four turns, one loop.</span></div>
+            <div class="starter"><b>Go on my signal</b><span>Wait for a class you taught, then fly forward.</span></div>
+            <div class="starter"><b>Palm to land</b><span>An open palm becomes the landing signal.</span></div>
+            <div class="starter"><b>Bottle spotter</b><span>Find a bottle, then save a photo of it.</span></div>
+            <div class="starter"><b>Red means turn</b><span>A bright red target triggers a turn.</span></div>
+            <div class="starter"><b>Follow the leader</b><span>Follow a person slowly for five seconds. Needs the Tello’s own camera.</span></div>
+          </div>
+        </div>
+
+        <div class="card full" id="real-flight">
+          <h3>Flying a real Tello</h3>
+          <div class="two">
+            <div>
+              <ol class="steps">
+                <li><b>Test in the simulator first.</b> A program that works on screen is ready for the air.</li>
+                <li><b>Turn on the Tello</b> and set it on the floor, with plenty of clear space around it.</li>
+                <li>On the laptop, <b>join the Wi-Fi network that starts with TELLO</b>. The laptop will say it has no internet. That is expected, and Winglab+ does not need it.</li>
+                <li>In Winglab+, press <b>Connect Tello</b>, then <b>Connect</b>. If the computer asks about its firewall (Windows) or your local network (Mac), choose <b>Allow</b>.</li>
+                <li>Next to the Run button, choose <b>Real Tello</b>, and press <b>Run</b>.</li>
+                <li><b>Stop</b>, or the <kbd>Esc</kbd> key, lands the drone at any moment.</li>
+              </ol>
+            </div>
+            <div>
+              <p><b>What Winglab+ does to keep a flight safe</b></p>
+              <ul class="ticks">
+                <li>It will not take off with less than <b>25% battery</b>, and lands by itself under 20%.</li>
+                <li>It asks the drone to land if the <b>connection is lost</b> or its readings stop arriving.</li>
+                <li>Every flight ends after <b>90 seconds</b>.</li>
+                <li>Height is kept between <b>20 cm and 2 m</b>.</li>
+              </ul>
+              <p class="note">These are safeguards, not guarantees: if the radio link breaks, a landing command may not arrive. Keep the flying space clear, fly one drone at a time, fit the propeller guards, and keep everyone behind the drone with one person ready on <kbd>Esc</kbd>.</p>
+              <p class="note calm"><b>Several drones in one room?</b> Each Tello makes its own Wi-Fi network, so each laptop joins its own drone. The network name is usually on a label inside the battery compartment.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Help -->
+  <section id="help">
+    <div class="wrap">
+      <div class="center">
+        <div class="eyebrow">Help</div>
+        <h2 class="title">When something is not right</h2>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>Windows will not open Winglab</summary>
+          <div class="answer">
+            <ul>
+              <li><b>Did you unzip it?</b> Right-click the zip and choose Extract All, then open Winglab from the new folder, not from inside the zip.</li>
+              <li><b>Is the folder complete?</b> Winglab needs the files beside it. If only the one file was copied, copy the whole folder again.</li>
+              <li><b>A blue “Windows protected your PC” box:</b> choose More info, then Run anyway.</li>
+              <li><b>A message that an administrator has blocked the app:</b> that is your school’s policy rather than Winglab. Your IT team can allow it; point them at the checksums and source code linked under Download.</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>My Mac says Winglab cannot be opened</summary>
+          <div class="answer">
+            <p>That message appears the first time, because the app is not signed with a paid Apple certificate. Close the message (not with Move to Trash), then open System Settings → Privacy &amp; Security, scroll down to the line about Winglab, and choose <b>Open Anyway</b>. macOS asks for the Mac’s password. After that it opens normally.</p>
+            <p>If it says Winglab “is not supported on this type of Mac”, the download was for the other kind of Mac: Apple-chip Macs and Intel Macs need different files.</p>
+            <p>The Mac version is newer than the Windows one and has been tried on fewer computers. If it still will not open, please <a href="https://github.com/devanwaltonai-blip/winglab/issues">tell us</a> which Mac and which macOS you have.</p>
+          </div>
+        </details>
+        <details>
+          <summary>The camera is black, or Winglab cannot use it</summary>
+          <div class="answer">
+            <ul>
+              <li><b>Is another app using it?</b> Close video-call apps and try again.</li>
+              <li><b>Windows:</b> Settings → Privacy &amp; security → Camera, and make sure desktop apps are allowed to use the camera.</li>
+              <li><b>Mac:</b> System Settings → Privacy &amp; Security → Camera, and switch Winglab on.</li>
+              <li><b>No camera at all?</b> Next to the Run button, choose something for the simulator to “pretend it sees”. Students can also upload pictures on the Teach page.</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>Connect cannot find the Tello</summary>
+          <div class="answer">
+            <ol>
+              <li>Check the laptop is on the drone’s Wi-Fi: the network name starts with TELLO.</li>
+              <li>Make sure nothing else is connected to the drone, such as a phone with the Tello app. It talks to one device at a time.</li>
+              <li>Turn the drone off and on again, rejoin its Wi-Fi, and press Connect once more.</li>
+              <li>If the computer asked about its firewall (Windows) or local network (Mac) and the answer was no, the drone’s replies cannot get through. On Windows, allow Winglab in Windows Security → Firewall &amp; network protection → Allow an app through firewall. On a Mac, switch Winglab on in System Settings → Privacy &amp; Security → Local Network.</li>
+              <li>On school-managed laptops, the firewall choice may be locked. Your IT team can allow it.</li>
+            </ol>
+          </div>
+        </details>
+        <details>
+          <summary>The laptop says “No internet” on the drone’s Wi-Fi</summary>
+          <div class="answer"><p>That is expected. The Tello’s Wi-Fi only reaches the drone. Winglab+ runs entirely on the laptop, so it carries on working. Rejoin the school Wi-Fi when the flying is done.</p></div>
+        </details>
+        <details>
+          <summary>The drone will not take off, or lands early</summary>
+          <div class="answer">
+            <ul>
+              <li><b>Battery:</b> Winglab+ needs at least 25% to take off, and lands the drone when it drops under 20%. Swap in a charged battery.</li>
+              <li><b>Time:</b> each flight ends after 90 seconds. Press Run again for another.</li>
+              <li><b>Connection:</b> if the Wi-Fi link drops, Winglab+ asks the drone to land. Stay close to it.</li>
+              <li>The message at the bottom of the window says which of these happened.</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>The model keeps getting it wrong</summary>
+          <div class="answer">
+            <ul>
+              <li>Record more samples, and move the object around while recording: closer, further, tilted, in different light.</li>
+              <li>Keep a “Background” class of the scene with nothing held up, so the model has a way to say “neither”.</li>
+              <li>Train where you will fly. A model taught in one room can struggle in another, which is a good thing for a class to discover.</li>
+              <li>On the Vision page, raise “How sure it must be” so the program only reacts when the model is confident.</li>
+            </ul>
+          </div>
+        </details>
+        <details>
+          <summary>Can students keep their work?</summary>
+          <div class="answer"><p>Yes. Winglab+ saves each project on the computer as students work, and reopens it next time. To move a project to another computer or hand it in, open the project menu at the top left and choose <b>Save a copy</b>. <b>Open…</b> in the same menu loads it again. Photos a program takes go to the Downloads folder.</p></div>
+        </details>
+        <details>
+          <summary>Does it work on Chromebooks or iPads?</summary>
+          <div class="answer"><p>No. Winglab+ is for Windows 10 and 11, and for Macs running macOS 13 or newer.</p></div>
+        </details>
+        <details>
+          <summary>Does Winglab+ send anything to the internet?</summary>
+          <div class="answer"><p>No. Pictures, models and detection stay on the computer. There are no accounts, and it does not need the internet once it is on the laptop. The only network it uses is the drone’s own Wi-Fi during a real flight.</p></div>
+        </details>
+        <details>
+          <summary>About the videos on this page</summary>
+          <div class="answer"><p>Both videos show the real app, recorded as it runs. Three things are worth knowing: the camera picture is a drawing of a sign being held up, standing in for a webcam; the wait while a model trains (about eight seconds) is shortened; and the narration is a computer-generated voice. There is no footage of a real drone.</p></div>
+        </details>
+      </div>
+      <p class="caption" style="margin-top: 22px">Still stuck, or found a bug? <a href="https://github.com/devanwaltonai-blip/winglab/issues">Open an issue on GitHub</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="row">
+      <a class="brand" href="#top" style="font-size: 17px"><img src="media/icon.svg" alt="" width="24" height="24" style="width: 24px; height: 24px" /><span>winglab<b>+</b></span></a>
+      <a href="https://github.com/devanwaltonai-blip/winglab">Source on GitHub</a>
+      <a href="https://github.com/devanwaltonai-blip/winglab/releases/latest">All downloads</a>
+      <a href="https://github.com/devanwaltonai-blip/winglab/blob/main/THIRD-PARTY-NOTICES.md">Third-party notices</a>
+    </div>
+    <p>Winglab+ is not affiliated with DJI, Ryze Tech or Google. Tello is a trademark of its owner. Teachable Machine is a Google project, and the Teach page follows its way of working so that it feels familiar.</p>
+  </div>
+</footer>
+
+<script>
+  // Point the main button at the right download for this computer.
+  (() => {
+    const ua = navigator.userAgent || "";
+    const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    const touchMac = /Mac/.test(platform) && navigator.maxTouchPoints > 1; // an iPad
+    const mobile = /Android|iPhone|iPad|iPod|CrOS/.test(ua) || touchMac;
+    let os = "";
+    if (!mobile && /Win/.test(platform)) os = "windows";
+    else if (!mobile && /Mac/.test(platform)) {
+      // Both kinds of Mac describe themselves the same way; the graphics chip
+      // is the best hint a page gets.
+      let chip = "";
+      try {
+        const gl = document.createElement("canvas").getContext("webgl");
+        const info = gl && gl.getExtension("WEBGL_debug_renderer_info");
+        chip = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+      } catch {}
+      os = /Intel|AMD|Radeon|NVIDIA/i.test(chip) ? "mac-intel" : /Apple/i.test(chip) ? "mac-apple" : "mac";
+    }
+    const card = os && document.querySelector(`.dl[data-os="${os}"]`);
+    const button = document.getElementById("hero-download");
+    const label = document.getElementById("hero-download-label");
+    if (card) {
+      card.classList.add("suggested");
+      button.href = card.querySelector("a.button").href;
+      label.textContent = os === "windows" ? "Download for Windows" : "Download for Mac";
+    } else if (os === "mac") label.textContent = "Download for Mac";
+    else if (mobile) {
+      label.textContent = "See the downloads";
+      document.getElementById("other-device").hidden = false;
+    }
+  })();
+
+  // The short clips play while they are on screen, and only then.
+  (() => {
+    const clips = [...document.querySelectorAll("video[data-loop]")];
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still || !("IntersectionObserver" in window)) {
+      for (const clip of clips) clip.controls = true;
+      return;
+    }
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const clip = entry.target;
+          if (entry.isIntersecting) clip.play().catch(() => (clip.controls = true));
+          else clip.pause();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    for (const clip of clips) watch.observe(clip);
+  })();
+</script>
+</body>
+</html>

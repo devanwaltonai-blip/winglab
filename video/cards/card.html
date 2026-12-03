@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8" />
+<title>Winglab+ video card</title>
+<!--
+  The title and step cards for the videos: card.html?card=NAME.
+  Each piece with data-step="N" appears when play([…seconds]) reaches the
+  N-th time, so a card can keep pace with the narration.
+-->
+<style>
+  :root {
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
+      "Segoe UI", system-ui, sans-serif;
+    --label: rgba(255, 255, 255, 0.95);
+    --label-2: rgba(232, 238, 252, 0.66);
+    --accent: #0a84ff;
+    --accent-text: #63b3ff;
+    --green: #30d158;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--font);
+    color: var(--label);
+    background:
+      radial-gradient(900px 520px at 22% 12%, rgba(40, 96, 214, 0.5), transparent 70%),
+      radial-gradient(800px 520px at 88% 96%, rgba(20, 70, 170, 0.42), transparent 70%),
+      linear-gradient(160deg, #0b1330, #070b18 70%);
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  body::before {
+    /* Soft diagonal bands, echoing the app's backdrop. */
+    content: "";
+    position: fixed;
+    inset: -30%;
+    background: repeating-linear-gradient(118deg, transparent 0 120px, rgba(120, 170, 255, 0.045) 120px 260px);
+    filter: blur(28px);
+    animation: drift 16s linear infinite;
+  }
+  @keyframes drift { to { transform: translate3d(-140px, 60px, 0); } }
+  .card { position: relative; display: none; width: 1180px; }
+  .card.show { display: block; }
+  [data-step] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  [data-step].on { opacity: 1; transform: none; }
+  .pop { transform: scale(0.82); }
+  .pop.on { transform: none; }
+
+  .brand { display: flex; align-items: center; justify-content: center; gap: 30px; }
+  .brand svg { width: 132px; height: 132px; filter: drop-shadow(0 18px 40px rgba(10, 80, 220, 0.55)); }
+  .word { font-size: 118px; font-weight: 750; letter-spacing: -0.035em; line-height: 1; }
+  .word b { color: var(--accent-text); font-weight: 750; }
+  .tag { margin-top: 38px; text-align: center; font-size: 40px; color: var(--label-2); letter-spacing: -0.01em; }
+  .tag strong { color: var(--label); font-weight: 650; }
+
+  h1 { margin: 0 0 12px; font-size: 76px; font-weight: 750; letter-spacing: -0.03em; text-align: center; }
+  .sub { text-align: center; font-size: 34px; color: var(--label-2); }
+  .small-brand { display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 40px; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; }
+  .small-brand svg { width: 52px; height: 52px; }
+  .small-brand b { color: var(--accent-text); }
+
+  .kicker {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 10px 22px; border-radius: 999px;
+    background: rgba(10, 132, 255, 0.18); color: var(--accent-text);
+    font-size: 26px; font-weight: 650; letter-spacing: 0.01em;
+  }
+  h2 { margin: 22px 0 34px; font-size: 62px; font-weight: 750; letter-spacing: -0.03em; }
+  .steps { display: grid; gap: 18px; }
+  .step {
+    display: flex; align-items: center; gap: 26px;
+    padding: 22px 30px; border-radius: 22px;
+    background: rgba(24, 30, 48, 0.82);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 18px 40px rgba(0, 0, 0, 0.28);
+    font-size: 36px; letter-spacing: -0.01em;
+  }
+  .step i {
+    flex: none; display: grid; place-items: center;
+    width: 58px; height: 58px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    font-style: normal; font-weight: 700; font-size: 30px;
+  }
+  .step strong { font-weight: 700; }
+  .step small { display: block; margin-top: 4px; font-size: 25px; color: var(--label-2); }
+  .step .key {
+    display: inline-block; padding: 2px 14px; border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+    font-weight: 650;
+  }
+
+  .checks { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 54px; }
+  .check { display: flex; align-items: center; gap: 20px; padding: 22px 28px; border-radius: 22px; background: rgba(24, 30, 48, 0.82); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09); font-size: 36px; font-weight: 600; }
+  .check svg { flex: none; width: 46px; height: 46px; }
+  .free { text-align: center; font-size: 44px; font-weight: 650; letter-spacing: -0.02em; margin-top: 26px; }
+  .get { display: flex; justify-content: center; margin-top: 30px; }
+  .button { display: inline-flex; align-items: center; gap: 16px; padding: 20px 38px; border-radius: 20px; background: var(--accent); font-size: 34px; font-weight: 700; box-shadow: 0 18px 44px rgba(10, 132, 255, 0.45); }
+  .url { margin-top: 20px; text-align: center; font-size: 28px; color: var(--label-2); }
+
+  .bar { display: flex; align-items: center; gap: 22px; margin-bottom: 34px; padding: 22px 26px; border-radius: 24px; background: rgba(24, 30, 48, 0.9); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09), 0 18px 40px rgba(0, 0, 0, 0.3); }
+  .seg { display: flex; padding: 5px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); font-size: 30px; font-weight: 650; }
+  .seg span { padding: 12px 26px; border-radius: 12px; color: var(--label-2); }
+  .seg span.active { background: rgba(255, 255, 255, 0.2); color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); }
+  .grow { flex: 1; }
+  .run, .stop { display: inline-flex; align-items: center; gap: 14px; padding: 16px 34px; border-radius: 16px; font-size: 32px; font-weight: 700; }
+  .run { background: var(--accent); }
+  .stop { background: #ff453a; }
+  .stop kbd { font: inherit; font-size: 22px; padding: 2px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.25); }
+  .ringed { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.0); transition: box-shadow 0.4s ease; }
+  .ringed.on { box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.92), 0 0 34px rgba(255, 255, 255, 0.35); opacity: 1; transform: none; }
+  .bar [data-step] { opacity: 1; transform: none; }
+</style>
+<body>
+  <svg width="0" height="0" style="position: absolute">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3a9bff" />
+        <stop offset="1" stop-color="#0b3fa6" />
+      </linearGradient>
+      <symbol id="icon" viewBox="0 0 48 48">
+        <rect x="2" y="2" width="44" height="44" rx="11" fill="url(#sky)" />
+        <path d="m9 15.5 15 23 15-23-15 7.8ZM9 15.5l15-6 15 6M24 9.5v13.8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" />
+        <circle cx="24" cy="23.3" r="3.4" fill="#fff" />
+      </symbol>
+      <symbol id="tick" viewBox="0 0 48 48">
+        <circle cx="24" cy="24" r="22" fill="#30d158" />
+        <path d="m14 25 7 7 14-15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Tour: opening -->
+  <section class="card" id="title">
+    <div class="brand pop" data-step="0">
+      <svg><use href="#icon" /></svg>
+      <div class="word">winglab<b>+</b></div>
+    </div>
+    <p class="tag" data-step="1">Teach a drone to <strong>see</strong>. Then give it <strong>wings</strong>.</p>
+  </section>
+
+  <!-- Tour: closing -->
+  <section class="card" id="outro">
+    <div class="checks">
+      <div class="check" data-step="0"><svg><use href="#tick" /></svg>Runs right on the laptop</div>
+      <div class="check" data-step="1"><svg><use href="#tick" /></svg>No accounts</div>
+      <div class="check" data-step="2"><svg><use href="#tick" /></svg>No internet needed</div>
+      <div class="check" data-step="3"><svg><use href="#tick" /></svg>Nothing else to install</div>
+    </div>
+    <div class="small-brand pop" data-step="4" style="margin-bottom: 0; font-size: 58px">
+      <svg style="width: 84px; height: 84px"><use href="#icon" /></svg>
+      <span>winglab<b>+</b></span>
+    </div>
+    <div class="free" data-step="4">Free for Windows and Mac</div>
+    <div class="get" data-step="5"><span class="button">Download it, and let’s fly</span></div>
+    <div class="url" data-step="5">devanwaltonai-blip.github.io/winglab</div>
+  </section>
+
+  <!-- Quick start: opening -->
+  <section class="card" id="qs-title">
+    <div class="small-brand pop" data-step="0">
+      <svg><use href="#icon" /></svg>
+      <span>winglab<b>+</b></span>
+    </div>
+    <h1 data-step="0">Quick start for teachers</h1>
+    <p class="sub" data-step="1">Ready for class in a few minutes</p>
+  </section>
+
+  <!-- Quick start: Windows -->
+  <section class="card" id="windows">
+    <span class="kicker" data-step="0">Installing on Windows</span>
+    <h2 data-step="0">Unzip it, and open Winglab</h2>
+    <div class="steps">
+      <div class="step" data-step="0"><i>1</i><div>Download <strong>Winglab-Windows.zip</strong></div></div>
+      <div class="step" data-step="1"><i>2</i><div>Right-click the zip, choose <strong>Extract All</strong></div></div>
+      <div class="step" data-step="2"><i>3</i><div>Open the new folder, double-click <strong>Winglab</strong></div></div>
+      <div class="step" data-step="3"><i>4</i><div>Say yes to the <strong>desktop shortcut</strong><small>Next time, it is one click away.</small></div></div>
+    </div>
+  </section>
+
+  <!-- Quick start: Mac -->
+  <section class="card" id="mac">
+    <span class="kicker" data-step="0">Installing on a Mac</span>
+    <h2 data-step="0">Drag it into Applications</h2>
+    <div class="steps">
+      <div class="step" data-step="0"><i>1</i><div>Open the <strong>disk image</strong> you downloaded</div></div>
+      <div class="step" data-step="1"><i>2</i><div>Drag <strong>Winglab</strong> into <strong>Applications</strong></div></div>
+      <div class="step" data-step="2"><i>3</i><div>Open it. macOS asks you to confirm, <strong>the first time only</strong></div></div>
+      <div class="step" data-step="3"><i>4</i><div>System Settings → Privacy &amp; Security → <strong>Open Anyway</strong></div></div>
+    </div>
+  </section>
+
+  <!-- Quick start: flying for real -->
+  <section class="card" id="real">
+    <span class="kicker" data-step="0">Flying the real drone</span>
+    <h2 data-step="0">Same program, real Tello</h2>
+    <div class="bar" data-step="0">
+      <div class="seg"><span>Simulator</span><span class="active ringed" data-step="1">Real Tello</span></div>
+      <div class="grow"></div>
+      <span class="run ringed" data-step="2">▶&nbsp; Run</span>
+      <span class="stop ringed" data-step="3">■&nbsp; Stop <kbd>esc</kbd></span>
+    </div>
+    <div class="steps">
+      <div class="step" data-step="1"><i>1</i><div>Choose <strong>Real Tello</strong>, then press <strong>Run</strong></div></div>
+      <div class="step" data-step="3"><i>2</i><div><strong>Stop</strong>, or the <span class="key">Esc</span> key, lands the drone</div></div>
+    </div>
+  </section>
+
+  <!-- Quick start: closing -->
+  <section class="card" id="done">
+    <div class="brand pop" data-step="0">
+      <svg><use href="#icon" /></svg>
+      <div class="word">winglab<b>+</b></div>
+    </div>
+    <p class="tag" data-step="0"><strong>You’re cleared for takeoff.</strong></p>
+    <div class="url" data-step="1" style="margin-top: 34px">devanwaltonai-blip.github.io/winglab</div>
+  </section>
+
+  <script>
+    const name = new URLSearchParams(location.search).get("card") || "title";
+    document.getElementById(name)?.classList.add("show");
+    window.__pointer?.show(false);
+    /** Starts the card: each step appears at its time, in seconds. */
+    window.play = (times) => {
+      window.__pointer?.show(false);
+      times.forEach((at, step) =>
+        setTimeout(() => {
+          document
+            .querySelectorAll(`.show [data-step="${step}"]`)
+            .forEach((e) => e.classList.add("on"));
+        }, at * 1000),
+      );
+    };
+    // Open the file by itself to see a card whole.
+    if (new URLSearchParams(location.search).has("all")) window.play([0, 0, 0, 0, 0, 0, 0]);
+  </script>
+</body>
+</html>
