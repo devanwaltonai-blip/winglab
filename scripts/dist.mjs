@@ -60,13 +60,19 @@ for (const needed of [
 await fs.rm(work, { recursive: true, force: true });
 const made = await build({
   projectDir: root,
+  // Packaging only. The release is published by the workflow, once every
+  // download has passed its checks.
+  publish: "never",
   targets: mac
     ? Platform.MAC.createTarget(["dmg"], Arch[arch])
     : Platform.WINDOWS.createTarget(
         installer ? ["zip", "nsis"] : ["zip"],
         Arch.x64,
       ),
-  config: { directories: { output: work, buildResources: "build" } },
+  config: {
+    directories: { output: work, buildResources: "build" },
+    publish: null,
+  },
 });
 
 await fs.mkdir(release, { recursive: true });
